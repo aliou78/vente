@@ -1,0 +1,123 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Ajouter une dépense - MonBudget{% endblock %} {% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-plus-circle"></i> Ajouter une dépense
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.categorie.id_for_label }}" class="form-label">
+                            <i class="bi bi-tag"></i> Catégorie *
+                        </label> {{ form.categorie }} {% if form.categorie.errors %}
+                        <div class="text-danger">{{ form.categorie.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Sélectionnez une catégorie existante ou créez-en une nouvelle ci-dessous</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.nouvelle_categorie.id_for_label }}" class="form-label">
+                            <i class="bi bi-plus-circle"></i> {{ form.nouvelle_categorie.label }}
+                        </label> {{ form.nouvelle_categorie }} {% if form.nouvelle_categorie.errors %}
+                        <div class="text-danger">{{ form.nouvelle_categorie.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Laissez vide si vous avez sélectionné une catégorie existante</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.montant.id_for_label }}" class="form-label">
+                            <i class="bi bi-currency-euro"></i> Montant *
+                        </label>
+                        <div class="input-group">
+                            {{ form.montant }}
+                            <span class="input-group-text">FCFA</span>
+                        </div>
+                        {% if form.montant.errors %}
+                        <div class="text-danger">{{ form.montant.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.date.id_for_label }}" class="form-label">
+                            <i class="bi bi-calendar"></i> Date *
+                        </label> {{ form.date }} {% if form.date.errors %}
+                        <div class="text-danger">{{ form.date.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            <i class="bi bi-chat-text"></i> Description
+                        </label> {{ form.description }} {% if form.description.errors %}
+                        <div class="text-danger">{{ form.description.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Optionnel : ajoutez une description pour cette dépense</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'liste_depenses' %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-arrow-left"></i> Annuler
+                        </a>
+                        <button type="submit" name="continue" value="true" class="btn btn-outline-primary me-md-2">
+                            <i class="bi bi-plus-circle"></i> Ajouter et continuer
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Ajouter la dépense
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Définir la date d'aujourd'hui par défaut
+        const dateInput = document.getElementById('{{ form.date.id_for_label }}');
+        if (dateInput && !dateInput.value) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+        }
+
+        // Gestion des champs catégorie
+        const categorieSelect = document.getElementById('{{ form.categorie.id_for_label }}');
+        const nouvelleCategorieInput = document.getElementById('{{ form.nouvelle_categorie.id_for_label }}');
+
+        if (categorieSelect && nouvelleCategorieInput) {
+            // Quand une catégorie existante est sélectionnée
+            categorieSelect.addEventListener('change', function() {
+                if (this.value) {
+                    nouvelleCategorieInput.value = '';
+                    nouvelleCategorieInput.disabled = true;
+                    nouvelleCategorieInput.placeholder = 'Désactivé - catégorie existante sélectionnée';
+                } else {
+                    nouvelleCategorieInput.disabled = false;
+                    nouvelleCategorieInput.placeholder = 'Nom de la nouvelle catégorie';
+                }
+            });
+
+            // Quand une nouvelle catégorie est saisie
+            nouvelleCategorieInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    categorieSelect.value = '';
+                    categorieSelect.disabled = true;
+                } else {
+                    categorieSelect.disabled = false;
+                }
+            });
+        }
+
+        // Focus sur le premier champ
+        const firstInput = document.querySelector('input, select');
+        if (firstInput) {
+            firstInput.focus();
+        }
+    });
+</script>
+{% endblock %}

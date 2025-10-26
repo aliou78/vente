@@ -1,0 +1,13 @@
+# Configuration MonBudget
+# Créez un fichier .env avec ces variables
+
+# Clé API OpenAI (optionnel - pour des réponses plus naturelles)
+OPENAI_API_KEY=your_openai_api_key_here
+
+# Configuration Django
+DEBUG=True
+SECRET_KEY=your_secret_key_here
+
+# Base de données (optionnel - par défaut SQLite)
+DATABASE_URL=sqlite:///db.sqlite3
+

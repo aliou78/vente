@@ -1,0 +1,60 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Supprimer la catégorie - MonBudget{% endblock %} {% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Confirmer la suppression
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Attention !</strong> Cette action est irréversible.
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Détails de la catégorie</h5>
+                        <div class="row">
+                            <div class="col-sm-3"><strong>Nom :</strong></div>
+                            <div class="col-sm-9">
+                                <span class="badge bg-primary fs-6">{{ categorie.nom }}</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-3"><strong>Dépenses associées :</strong></div>
+                            <div class="col-sm-9">
+                                <span class="badge bg-info">{{ categorie.depenses.count }} dépense{{ categorie.depenses.count|pluralize }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if categorie.depenses.count > 0 %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-x-circle"></i>
+                    <strong>Impossible de supprimer !</strong><br> Cette catégorie contient {{ categorie.depenses.count }} dépense{{ categorie.depenses.count|pluralize }}. Vous devez d'abord supprimer ou déplacer ces dépenses vers une autre catégorie.
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'categories' %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-arrow-left"></i> Annuler
+                        </a>
+                        {% if categorie.depenses.count == 0 %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Supprimer définitivement
+                        </button> {% else %}
+                        <button type="button" class="btn btn-danger" disabled>
+                            <i class="bi bi-lock"></i> Suppression impossible
+                        </button> {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

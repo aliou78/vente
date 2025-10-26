@@ -1,0 +1,59 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Supprimer la dépense - MonBudget{% endblock %} {% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Confirmer la suppression
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Attention !</strong> Cette action est irréversible.
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Détails de la dépense</h5>
+                        <div class="row">
+                            <div class="col-sm-3"><strong>Date :</strong></div>
+                            <div class="col-sm-9">{{ depense.date|date:"d/m/Y" }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-3"><strong>Catégorie :</strong></div>
+                            <div class="col-sm-9">
+                                <span class="badge bg-primary">{{ depense.categorie.nom }}</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-3"><strong>Montant :</strong></div>
+                            <div class="col-sm-9">
+                                <span class="text-danger fw-bold">{{ depense.montant }} FCFA</span>
+                            </div>
+                        </div>
+                        {% if depense.description %}
+                        <div class="row">
+                            <div class="col-sm-3"><strong>Description :</strong></div>
+                            <div class="col-sm-9">{{ depense.description }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'liste_depenses' %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-arrow-left"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Supprimer définitivement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

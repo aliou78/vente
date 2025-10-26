@@ -1,0 +1,207 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Tableau de bord - MonBudget{% endblock %} {% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-speedometer2"></i> Tableau de bord</h1>
+            <div>
+                <a href="{% url 'ajout_depense' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Ajouter une dépense
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques principales -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Dépenses ce mois</h4>
+                        <h2 class="mb-0 stat-number">{{ total_mois_actuel|floatformat:0 }} FCFA</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-calendar-month" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Mois précédent</h4>
+                        <h2 class="mb-0 stat-number">{{ total_mois_precedent|floatformat:0 }} FCFA</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-graph-down" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card {% if evolution > 0 %}bg-danger{% else %}bg-success{% endif %} text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Évolution</h4>
+                        <h2 class="mb-0">
+                            {% if evolution > 0 %}+{% endif %}{{ evolution|floatformat:1 }}%
+                        </h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-{% if evolution > 0 %}arrow-up{% else %}arrow-down{% endif %}" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Graphique des dépenses par catégorie -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-pie-chart"></i> Dépenses par catégorie (ce mois)
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="depensesChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dépenses récentes -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-clock-history"></i> Dépenses récentes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if depenses_recentes %} {% for depense in depenses_recentes %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="mb-0">{{ depense.categorie.nom }}</h6>
+                        <small class="text-muted">{{ depense.date|date:"d/m/Y" }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-primary">{{ depense.montant }} FCFA</span>
+                    </div>
+                </div>
+                {% if not forloop.last %}
+                <hr>{% endif %} {% endfor %} {% else %}
+                <p class="text-muted text-center">Aucune dépense récente</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightning"></i> Actions rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <a href="{% url 'ajout_depense' %}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="bi bi-plus-circle"></i><br>
+                            <small>Ajouter une dépense</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'liste_depenses' %}" class="btn btn-outline-info w-100 mb-2">
+                            <i class="bi bi-list-ul"></i><br>
+                            <small>Voir toutes les dépenses</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'categories' %}" class="btn btn-outline-success w-100 mb-2">
+                            <i class="bi bi-tags"></i><br>
+                            <small>Gérer les catégories</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'export_csv' %}" class="btn btn-outline-warning w-100 mb-2">
+                            <i class="bi bi-download"></i><br>
+                            <small>Exporter en CSV</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Configuration du graphique
+        const ctx = document.getElementById('depensesChart').getContext('2d');
+
+        // Récupération des données via l'API
+        fetch('{% url "api_depenses_par_categorie" %}')
+            .then(response => response.json())
+            .then(data => {
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.data,
+                            backgroundColor: [
+                                '#FF6384',
+                                '#36A2EB',
+                                '#FFCE56',
+                                '#4BC0C0',
+                                '#9966FF',
+                                '#FF9F40',
+                                '#FF6384',
+                                '#C9CBCF'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                        return context.label + ': ' + context.parsed.toLocaleString() + ' FCFA (' + percentage + '%)';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement des données:', error);
+                document.getElementById('depensesChart').innerHTML = '<p class="text-center text-muted">Erreur lors du chargement du graphique</p>';
+            });
+    });
+</script>
+{% endblock %}

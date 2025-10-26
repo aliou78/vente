@@ -1,0 +1,556 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Assistant IA - MonBudget{% endblock %} {% block extra_css %}
+<style>
+    .chat-container {
+        height: 70vh;
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        background: #f8f9fa;
+        padding: 20px;
+    }
+    
+    .message {
+        margin-bottom: 15px;
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    .user-message {
+        text-align: right;
+    }
+    
+    .user-message .message-bubble {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        border-radius: 18px 18px 5px 18px;
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+    }
+    
+    .bot-message .message-bubble {
+        background: white;
+        color: #333;
+        border-radius: 18px 18px 18px 5px;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .message-bubble {
+        display: inline-block;
+        max-width: 80%;
+        padding: 12px 16px;
+        word-wrap: break-word;
+        position: relative;
+    }
+    
+    .typing-indicator {
+        display: none;
+        padding: 10px 15px;
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    .typing-indicator.show {
+        display: block;
+    }
+    
+    .suggestion-chip {
+        background: linear-gradient(45deg, #007bff, #0056b3);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 8px 16px;
+        margin: 4px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+        cursor: pointer;
+    }
+    
+    .suggestion-chip:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4);
+    }
+    
+    .chat-input-container {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        border-top: 1px solid #dee2e6;
+        padding: 15px;
+        border-radius: 0 0 10px 10px;
+    }
+    
+    .quick-actions {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(240, 147, 251, 0.3);
+    }
+    
+    .welcome-card {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 20px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+    }
+    
+    .chat-input {
+        border-radius: 25px;
+        border: 2px solid #e9ecef;
+        padding: 12px 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .chat-input:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .send-btn {
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(45deg, #007bff, #0056b3);
+        border: none;
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .send-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 123, 255, 0.4);
+    }
+    
+    .send-btn:disabled {
+        opacity: 0.6;
+        transform: none;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.05);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+    
+    .typing-dots {
+        display: inline-block;
+    }
+    
+    .typing-dots::after {
+        content: '';
+        animation: typing 1.5s infinite;
+    }
+    
+    @keyframes typing {
+        0%,
+        20% {
+            content: '';
+        }
+        40% {
+            content: '.';
+        }
+        60% {
+            content: '..';
+        }
+        80%,
+        100% {
+            content: '...';
+        }
+    }
+    
+    .message-time {
+        font-size: 0.75rem;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+    
+    .bot-avatar {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(45deg, #007bff, #0056b3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        margin-right: 10px;
+    }
+    
+    .user-avatar {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(45deg, #28a745, #20c997);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        margin-left: 10px;
+    }
+</style>
+{% endblock %} {% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-robot text-primary"></i> Assistant IA MonBudget</h1>
+            <div>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour au tableau de bord
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interface du chatbot -->
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- Carte de bienvenue -->
+        <div class="welcome-card">
+            <h3><i class="bi bi-sparkles"></i> Bienvenue dans votre Assistant IA</h3>
+            <p class="mb-0">Posez-moi des questions sur vos dépenses et je vous donnerai des insights intelligents !</p>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="quick-actions">
+            <h5 class="mb-3"><i class="bi bi-lightning-charge"></i> Questions rapides</h5>
+            <div class="d-flex flex-wrap">
+                <button class="suggestion-chip" data-question="Combien ai-je dépensé cette semaine ?">
+                    <i class="bi bi-calendar-week"></i> Cette semaine
+                </button>
+                <button class="suggestion-chip" data-question="Donne-moi le résumé du mois">
+                    <i class="bi bi-calendar-month"></i> Résumé du mois
+                </button>
+                <button class="suggestion-chip" data-question="Quelle est ma plus grande catégorie de dépenses ?">
+                    <i class="bi bi-trophy"></i> Top catégorie
+                </button>
+                <button class="suggestion-chip" data-question="Quelle est ma dépense moyenne par jour ?">
+                    <i class="bi bi-graph-up"></i> Moyenne par jour
+                </button>
+                <button class="suggestion-chip" data-question="Montre-moi mes dépenses récentes">
+                    <i class="bi bi-clock-history"></i> Dépenses récentes
+                </button>
+                <button class="suggestion-chip" data-question="Fais-moi un bilan général">
+                    <i class="bi bi-pie-chart"></i> Bilan général
+                </button>
+                <button class="suggestion-chip" data-question="Analyse mon budget et donne-moi des recommandations">
+                    <i class="bi bi-lightbulb"></i> Analyse budget
+                </button>
+                <button class="suggestion-chip" data-question="Montre-moi mes patterns de dépenses">
+                    <i class="bi bi-graph-up-arrow"></i> Patterns
+                </button>
+                <button class="suggestion-chip" data-question="Donne-moi des insights financiers">
+                    <i class="bi bi-eye"></i> Insights
+                </button>
+            </div>
+        </div>
+
+        <!-- Interface de chat -->
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-chat-dots"></i> Conversation avec l'Assistant
+                </h5>
+            </div>
+
+            <!-- Zone de chat -->
+            <div class="chat-container" id="chat-container">
+                <div class="message bot-message" id="welcome-message">
+                    <div class="d-flex align-items-start">
+                        <div class="bot-avatar">
+                            <i class="bi bi-robot"></i>
+                        </div>
+                        <div>
+                            <div class="message-bubble">
+                                <strong>Assistant IA :</strong><br> Salut ! 👋 Je suis votre assistant financier personnel. Posez-moi n'importe quelle question sur vos dépenses et je vous donnerai des insights utiles !
+                            </div>
+                            <div class="message-time" id="welcome-time"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zone de chargement -->
+                <div class="typing-indicator" id="typing-indicator">
+                    <div class="d-flex align-items-center">
+                        <div class="bot-avatar me-2">
+                            <i class="bi bi-robot"></i>
+                        </div>
+                        <div class="message-bubble">
+                            L'assistant analyse vos données<span class="typing-dots"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone de saisie -->
+            <div class="chat-input-container">
+                <form id="chatbot-form">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="text" class="form-control chat-input" id="question" name="question" placeholder="Posez votre question ici... (ex: Combien ai-je dépensé cette semaine ?)" autocomplete="off" required>
+                        <button type="submit" class="btn send-btn" id="send-btn">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Guide d'utilisation -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-info-circle"></i> Comment utiliser l'assistant
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-calendar"></i> Questions sur les périodes :</h6>
+                        <ul class="list-unstyled">
+                            <li>• "Combien ai-je dépensé cette semaine ?"</li>
+                            <li>• "Donne-moi le résumé du mois d'octobre"</li>
+                            <li>• "Quelles sont mes dépenses d'aujourd'hui ?"</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-graph-up"></i> Questions d'analyse :</h6>
+                        <ul class="list-unstyled">
+                            <li>• "Quelle est ma plus grande catégorie ?"</li>
+                            <li>• "Quelle est ma dépense moyenne par jour ?"</li>
+                            <li>• "Montre-moi mes dépenses récentes"</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %} {% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('chatbot-form');
+        const questionInput = document.getElementById('question');
+        const sendBtn = document.getElementById('send-btn');
+        const chatContainer = document.getElementById('chat-container');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const welcomeMessage = document.getElementById('welcome-message');
+
+        // Afficher l'heure de bienvenue
+        document.getElementById('welcome-time').textContent = new Date().toLocaleTimeString();
+
+        // Gestion des suggestions rapides
+        document.querySelectorAll('.suggestion-chip').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const question = this.getAttribute('data-question');
+                questionInput.value = question;
+                questionInput.focus();
+                sendMessage(question);
+            });
+        });
+
+        // Soumission du formulaire
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            sendMessage(question);
+            questionInput.value = '';
+        });
+
+        // Envoi de message
+        function sendMessage(question) {
+            // Ajouter le message utilisateur
+            addUserMessage(question);
+
+            // Afficher l'indicateur de frappe
+            showTypingIndicator();
+
+            // Envoyer la requête AJAX
+            fetch('{% url "chatbot_api" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: JSON.stringify({
+                        question: question
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    hideTypingIndicator();
+
+                    if (data.success) {
+                        addBotMessage(data.response);
+                        saveToHistory(question, data.response);
+                    } else {
+                        addBotMessage('Désolé, une erreur est survenue. Veuillez réessayer.');
+                    }
+                })
+                .catch(error => {
+                    hideTypingIndicator();
+                    addBotMessage('Erreur de connexion. Vérifiez votre connexion internet.');
+                });
+        }
+
+        // Ajouter un message utilisateur
+        function addUserMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.innerHTML = `
+            <div class="d-flex align-items-start justify-content-end">
+                <div>
+                    <div class="message-bubble">${message}</div>
+                    <div class="message-time">${new Date().toLocaleTimeString()}</div>
+                </div>
+                <div class="user-avatar">
+                    <i class="bi bi-person"></i>
+                </div>
+            </div>
+        `;
+
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Ajouter un message bot
+        function addBotMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            messageDiv.innerHTML = `
+            <div class="d-flex align-items-start">
+                <div class="bot-avatar">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <div>
+                    <div class="message-bubble">${formatMessage(message)}</div>
+                    <div class="message-time">${new Date().toLocaleTimeString()}</div>
+                </div>
+            </div>
+        `;
+
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Formater le message
+        function formatMessage(message) {
+            return message
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>')
+                .replace(/💰/g, '<i class="bi bi-currency-dollar text-success"></i>')
+                .replace(/📊/g, '<i class="bi bi-graph-up text-info"></i>')
+                .replace(/📅/g, '<i class="bi bi-calendar text-primary"></i>')
+                .replace(/🏆/g, '<i class="bi bi-trophy text-warning"></i>')
+                .replace(/📈/g, '<i class="bi bi-arrow-up text-success"></i>')
+                .replace(/📝/g, '<i class="bi bi-list-ul text-secondary"></i>');
+        }
+
+        // Afficher l'indicateur de frappe
+        function showTypingIndicator() {
+            typingIndicator.classList.add('show');
+            sendBtn.disabled = true;
+            scrollToBottom();
+        }
+
+        // Masquer l'indicateur de frappe
+        function hideTypingIndicator() {
+            typingIndicator.classList.remove('show');
+            sendBtn.disabled = false;
+        }
+
+        // Faire défiler vers le bas
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Sauvegarder dans l'historique
+        function saveToHistory(question, response) {
+            let history = JSON.parse(localStorage.getItem('chatbot_history') || '[]');
+            history.push({
+                question: question,
+                response: response,
+                timestamp: new Date().toISOString()
+            });
+
+            // Garder seulement les 20 dernières conversations
+            if (history.length > 20) {
+                history = history.slice(-20);
+            }
+
+            localStorage.setItem('chatbot_history', JSON.stringify(history));
+        }
+
+        // Charger l'historique au démarrage
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('chatbot_history') || '[]');
+            if (history.length > 0) {
+                // Masquer le message de bienvenue
+                welcomeMessage.style.display = 'none';
+
+                // Afficher les 5 dernières conversations
+                history.slice(-5).forEach(item => {
+                    addUserMessage(item.question);
+                    addBotMessage(item.response);
+                });
+            }
+        }
+
+        // Charger l'historique
+        loadHistory();
+
+        // Focus sur le champ de saisie
+        questionInput.focus();
+
+        // Gestion des raccourcis clavier
+        questionInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                form.dispatchEvent(new Event('submit'));
+            }
+        });
+    });
+</script>
+{% endblock %}
