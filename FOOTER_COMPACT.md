@@ -107,7 +107,7 @@ Le footer était trop grand et prenait trop d'espace sur la page. Il a été ré
 │         Étudiant en Informatique                       │
 │         Analyse des Performances Digitales             │
 │  💬 Étudiant passionné par l'analyse des performances  │
-│  📅 Projet 2024 • 💻 Full-Stack Developer              │
+│  📅 Projet 2025 • 💻 Full-Stack Developer              │
 │                                                         │
 │  🔗 Liens rapides        📱 Suivez-moi                 │
 │  • Tableau de bord       • GitHub                      │
@@ -118,7 +118,7 @@ Le footer était trop grand et prenait trop d'espace sur la page. Il a été ré
 │  🔧 Django 🐍 Python 🎨 Bootstrap 📜 JavaScript       │
 │  🗄️ SQLite 📊 Analytics ⚡ Performance                │
 │                                                         │
-│  © 2024 MonBudget • Développé avec ❤️ par Mamadou     │
+│  © 2025 MonBudget • Développé avec ❤️ par Mamadou     │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -171,3 +171,6 @@ Le footer était trop grand et prenait trop d'espace sur la page. Il a été ré
 **📏 Footer Compact - Taille Réduite de 40-67% ! 🎉**
 
 Le footer est maintenant beaucoup plus compact tout en conservant toutes les informations importantes et le design professionnel.
+
+
+

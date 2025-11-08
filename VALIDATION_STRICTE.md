@@ -245,3 +245,6 @@ python test_validation_stricte.py
 ---
 
 **Validation stricte garantie pour un assistant financier sécurisé et efficace ! 🔒**
+
+
+

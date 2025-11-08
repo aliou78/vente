@@ -10,7 +10,7 @@ Le footer de MonBudget a été complètement redesigné pour un aspect plus prof
 - **Avatar professionnel** avec gradient et ombres
 - **Carte développeur** avec effet glassmorphism
 - **Informations structurées** avec icônes
-- **Statistiques** du développeur (Projet 2024, Full-Stack Developer)
+- **Statistiques** du développeur (Projet 2025, Full-Stack Developer)
 
 ### **🔗 Réseaux Sociaux Professionnels**
 - **Liens stylisés** avec effets de survol
@@ -199,3 +199,6 @@ Le footer de MonBudget a été complètement redesigné pour un aspect plus prof
 **🎨 Footer Professionnel avec Technologies Alignées - Design Terminé ! 🚀**
 
 Le footer est maintenant beaucoup plus professionnel avec les technologies parfaitement alignées sur la même ligne avec un espacement approprié, exactement comme demandé.
+
+
+

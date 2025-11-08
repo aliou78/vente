@@ -302,3 +302,6 @@ Voici les questions que vous pouvez me poser :
 
 💡 **Astuce :** Posez vos questions naturellement, je comprendrai !"""
 
+
+
+

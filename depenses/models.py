@@ -33,3 +33,6 @@ class Depense(models.Model):
     def __str__(self):
         return f"{self.categorie.nom} - {self.montant}€ - {self.date}"
 
+
+
+

@@ -77,7 +77,7 @@ Après personnalisation, votre footer affichera :
 │  🛠️ Technologies                                        │
 │  [Django] [Python] [Bootstrap] [JavaScript] [SQLite]   │
 │                                                         │
-│  © 2024 MonBudget - Développé avec ❤️ par Jean Dupont  │
+│  © 2025 MonBudget - Développé avec ❤️ par Jean Dupont  │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -88,4 +88,7 @@ Après personnalisation, votre footer affichera :
 - ✅ **Interactif** : Liens cliquables vers vos profils
 - ✅ **Personnalisable** : Facile à modifier
 - ✅ **SEO friendly** : Liens externes optimisés
+
+
+
 

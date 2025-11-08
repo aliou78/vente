@@ -206,3 +206,6 @@ ASSISTANT_CONFIG = {
 ---
 
 **Configuration complète de l'Assistant IA Professionnel ! ⚙️**
+
+
+

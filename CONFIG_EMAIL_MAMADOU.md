@@ -37,7 +37,7 @@ Votre email Gmail a été configuré dans le footer :
 │  [Django] [Python] [Bootstrap] [JavaScript] [SQLite]   │
 │  [Analytics] [Performance]                             │
 │                                                         │
-│  © 2024 MonBudget - Développé avec ❤️ par Mamadou     │
+│  © 2025 MonBudget - Développé avec ❤️ par Mamadou     │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -104,4 +104,7 @@ Pour finaliser votre footer :
 - ✅ **Layout responsive** en 3 colonnes
 
 **Votre footer est maintenant configuré avec votre email Gmail ! 🎉**
+
+
+
 

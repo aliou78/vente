@@ -8,6 +8,7 @@ from django.db.models import Sum, Count, Avg, Max, Min, Q
 from django.utils import timezone
 from .models import Depense, Categorie
 import re
+import random
 
 
 class ProfessionalChatbot:
@@ -16,6 +17,8 @@ class ProfessionalChatbot:
         self.depenses = Depense.objects.filter(utilisateur=user)
         # Les catégories ne sont pas liées à un utilisateur spécifique
         self.categories = Categorie.objects.all()
+        # Mode concis pour réponses directes et brèves
+        self.concise_mode = True
     
     def process_question(self, question):
         """
@@ -26,6 +29,16 @@ class ProfessionalChatbot:
             
             # Analyse intelligente des intentions
             intent = self._analyze_intent(question_lower)
+            
+            # Gérer les conversations courtoises (PRIORITÉ)
+            if intent['type'] == 'greeting':
+                return self._handle_greeting()
+            elif intent['type'] == 'thanks':
+                return self._handle_thanks()
+            elif intent['type'] == 'goodbye':
+                return self._handle_goodbye()
+            elif intent['type'] == 'how_are_you':
+                return self._handle_how_are_you()
             
             # Vérifier si la question est liée aux données financières
             if intent['type'] == 'invalid':
@@ -56,8 +69,47 @@ class ProfessionalChatbot:
             return f"❌ **Erreur technique**\n\nUne erreur est survenue lors du traitement de votre question. Veuillez réessayer ou reformuler votre demande.\n\n*Détails techniques : {str(e)}*"
     
     def _analyze_intent(self, question):
-        """Analyse l'intention de la question - STRICT sur les données financières"""
+        """Analyse l'intention de la question avec détection de conversation"""
         intent = {'type': 'invalid', 'period': None, 'category': None, 'amount': None}
+        
+        # Détection des salutations et conversations courtoises (PRIORITÉ)
+        question_lower = question.lower().strip()
+        
+        # Salutations
+        greetings = ['salut', 'bonjour', 'bonsoir', 'bonne journée', 'bonne soirée', 
+                    'hello', 'hi', 'hey', 'coucou', 'bon matin', 'bon après-midi']
+        
+        # Remerciements
+        thanks = ['merci', 'merci beaucoup', 'thanks', 'thank you', 'remerciement', 
+                 'je te remercie', 'je vous remercie']
+        
+        # Au revoir
+        goodbye = ['au revoir', 'aurevoir', 'à bientôt', 'a bientot', 'bye', 'goodbye', 
+                  'à plus', 'a plus', 'à tout à l\'heure', 'salut', 'à demain']
+        
+        # Présentation / Comment ça va
+        how_are_you = ['comment ça va', 'comment ca va', 'ça va', 'ca va', 'comment allez-vous', 
+                      'comment vas-tu', 'how are you', 'tout va bien']
+        
+        # Vérification des salutations
+        if any(greeting in question_lower for greeting in greetings):
+            intent['type'] = 'greeting'
+            return intent
+        
+        # Vérification des remerciements
+        if any(thank in question_lower for thank in thanks):
+            intent['type'] = 'thanks'
+            return intent
+        
+        # Vérification des au revoir
+        if any(goodbye_word in question_lower for goodbye_word in goodbye):
+            intent['type'] = 'goodbye'
+            return intent
+        
+        # Vérification de "comment ça va"
+        if any(phrase in question_lower for phrase in how_are_you):
+            intent['type'] = 'how_are_you'
+            return intent
         
         # Mots-clés financiers obligatoires
         financial_keywords = [
@@ -195,23 +247,28 @@ class ProfessionalChatbot:
             count = week_depenses.count()
             
             if count == 0:
-                return f"""📅 **Analyse de la semaine** ({start_week.strftime('%d/%m')} - {end_week.strftime('%d/%m')})
-
-🔍 **Résultat :** Aucune dépense enregistrée cette semaine.
-
-💡 **Suggestion :** C'est une excellente semaine d'économie ! Continuez ainsi."""
+                return "📅 **Cette semaine :** Aucune dépense."
             
-            # Statistiques détaillées
+            # Mode concis - réponse directe
+            if self.concise_mode:
+                avg_per_day = total / 7
+                top_cat = week_depenses.values('categorie__nom').annotate(
+                    total=Sum('montant')
+                ).order_by('-total').first()
+                
+                if top_cat:
+                    return f"📅 **Cette semaine :** {total:,.0f} FCFA ({count} dépenses, {avg_per_day:,.0f} FCFA/jour)\n🏆 **Top :** {top_cat['categorie__nom']} ({top_cat['total']:,.0f} FCFA)"
+                return f"📅 **Cette semaine :** {total:,.0f} FCFA ({count} dépenses, {avg_per_day:,.0f} FCFA/jour)"
+            
+            # Mode détaillé (ancien code)
             avg_per_day = total / 7
             avg_per_expense = total / count if count > 0 else Decimal('0')
             
-            # Top catégories de la semaine
             top_categories = week_depenses.values('categorie__nom').annotate(
                 total=Sum('montant'),
                 count=Count('id')
             ).order_by('-total')[:3]
             
-            # Dépense la plus élevée de la semaine
             highest_expense = week_depenses.order_by('-montant').first()
             
             response = f"""📅 **Analyse de la semaine** ({start_week.strftime('%d/%m')} - {end_week.strftime('%d/%m')})
@@ -234,7 +291,6 @@ class ProfessionalChatbot:
 📈 **Dépense la plus élevée :**
 • {highest_expense.categorie.nom} : **{highest_expense.montant:,.0f} FCFA** ({highest_expense.date.strftime('%d/%m')})"""
             
-            # Analyse comparative avec la semaine précédente
             prev_week_start = start_week - timedelta(days=7)
             prev_week_end = end_week - timedelta(days=7)
             prev_week_total = self.depenses.filter(date__range=[prev_week_start, prev_week_end]).aggregate(Sum('montant'))['montant__sum'] or Decimal('0')
@@ -252,7 +308,7 @@ class ProfessionalChatbot:
             return response
             
         except Exception as e:
-            return f"❌ **Erreur d'analyse hebdomadaire**\n\n{str(e)}"
+            return f"❌ Erreur : {str(e)}"
     
     def _get_monthly_analysis(self):
         """Analyse complète du mois"""
@@ -266,18 +322,25 @@ class ProfessionalChatbot:
             count = month_depenses.count()
             
             if count == 0:
-                return f"""📅 **Analyse du mois** ({start_of_month.strftime('%B %Y')})
-
-🔍 **Résultat :** Aucune dépense enregistrée ce mois.
-
-💡 **Suggestion :** Commencez par enregistrer vos premières dépenses du mois."""
+                return "📅 **Ce mois :** Aucune dépense."
             
-            # Statistiques détaillées
+            # Mode concis
+            if self.concise_mode:
+                days_in_month = (end_of_month - start_of_month).days + 1
+                avg_per_day = total / days_in_month
+                top_cat = month_depenses.values('categorie__nom').annotate(
+                    total=Sum('montant')
+                ).order_by('-total').first()
+                
+                if top_cat:
+                    return f"📅 **Ce mois :** {total:,.0f} FCFA ({count} dépenses, {avg_per_day:,.0f} FCFA/jour)\n🏆 **Top :** {top_cat['categorie__nom']} ({top_cat['total']:,.0f} FCFA)"
+                return f"📅 **Ce mois :** {total:,.0f} FCFA ({count} dépenses, {avg_per_day:,.0f} FCFA/jour)"
+            
+            # Mode détaillé (ancien code)
             days_in_month = (end_of_month - start_of_month).days + 1
             avg_per_day = total / days_in_month
             avg_per_expense = total / count if count > 0 else Decimal('0')
             
-            # Top 5 catégories du mois
             top_categories = month_depenses.values('categorie__nom').annotate(
                 total=Sum('montant'),
                 count=Count('id')
@@ -297,7 +360,6 @@ class ProfessionalChatbot:
                 percentage = (cat['total'] / total) * 100
                 response += f"\n{i}. **{cat['categorie__nom']}** : {cat['total']:,.0f} FCFA ({percentage:.1f}%) - {cat['count']} dépense{'s' if cat['count'] > 1 else ''}"
             
-            # Analyse comparative avec le mois précédent
             prev_month_start = (start_of_month - timedelta(days=1)).replace(day=1)
             prev_month_end = start_of_month - timedelta(days=1)
             prev_month_total = self.depenses.filter(date__range=[prev_month_start.date(), prev_month_end.date()]).aggregate(Sum('montant'))['montant__sum'] or Decimal('0')
@@ -315,7 +377,7 @@ class ProfessionalChatbot:
             return response
             
         except Exception as e:
-            return f"❌ **Erreur d'analyse mensuelle**\n\n{str(e)}"
+            return f"❌ Erreur : {str(e)}"
     
     def _get_daily_analysis(self):
         """Analyse complète du jour"""
@@ -326,12 +388,19 @@ class ProfessionalChatbot:
             count = today_depenses.count()
             
             if count == 0:
-                return f"""📅 **Analyse d'aujourd'hui** ({today.strftime('%d/%m/%Y')})
-
-🔍 **Résultat :** Aucune dépense enregistrée aujourd'hui.
-
-💡 **Suggestion :** C'est une excellente journée d'économie !"""
+                return "📅 **Aujourd'hui :** Aucune dépense."
             
+            # Mode concis
+            if self.concise_mode:
+                top_cat = today_depenses.values('categorie__nom').annotate(
+                    total=Sum('montant')
+                ).order_by('-total').first()
+                
+                if top_cat:
+                    return f"📅 **Aujourd'hui :** {total:,.0f} FCFA ({count} dépenses)\n🏆 **Top :** {top_cat['categorie__nom']} ({top_cat['total']:,.0f} FCFA)"
+                return f"📅 **Aujourd'hui :** {total:,.0f} FCFA ({count} dépenses)"
+            
+            # Mode détaillé (ancien code)
             # Statistiques détaillées
             avg_per_expense = total / count if count > 0 else Decimal('0')
             
@@ -444,14 +513,17 @@ class ProfessionalChatbot:
             ).order_by('-total')
             
             if not categories:
-                return """📊 **Analyse des catégories**
-
-🔍 **Résultat :** Aucune dépense enregistrée.
-
-💡 **Suggestion :** Commencez par ajouter vos premières dépenses pour voir l'analyse des catégories."""
+                return "📊 **Catégories :** Aucune dépense."
             
             total_all = sum(cat['total'] for cat in categories)
             
+            # Mode concis
+            if self.concise_mode:
+                top_cat = categories[0]
+                percentage = (top_cat['total'] / total_all) * 100
+                return f"📊 **Plus grande catégorie :** {top_cat['categorie__nom']}\n💰 **Total :** {top_cat['total']:,.0f} FCFA ({percentage:.1f}%) - {top_cat['count']} dépenses"
+            
+            # Mode détaillé (ancien code)
             response = f"""📊 **Analyse complète des catégories**
 
 💰 **Résumé général :**
@@ -472,7 +544,6 @@ class ProfessionalChatbot:
 • Plus grosse dépense : **{cat['max']:,.0f} FCFA**
 • Plus petite dépense : **{cat['min']:,.0f} FCFA**"""
             
-            # Analyse des tendances par catégorie
             response += f"""
 
 📈 **Insights :**
@@ -982,6 +1053,149 @@ Je n'ai pas pu comprendre votre question : "{question}"
             
         except Exception as e:
             return f"❌ **Erreur des dépenses récentes**\n\n{str(e)}"
+    
+    def _handle_greeting(self):
+        """Gère les salutations de manière amicale et professionnelle"""
+        # Détecter l'heure pour personnaliser la salutation
+        current_hour = timezone.now().hour
+        
+        if current_hour < 12:
+            greeting_time = "bonjour"
+            emoji = "🌅"
+        elif current_hour < 18:
+            greeting_time = "bonjour"
+            emoji = "☀️"
+        else:
+            greeting_time = "bonsoir"
+            emoji = "🌙"
+        
+        # Statistiques rapides pour rendre la salutation utile
+        total_depenses = self.depenses.count()
+        today_count = self.depenses.filter(date=timezone.now().date()).count()
+        
+        # Construire les suffixes de pluriel
+        depense_suffix = "s" if total_depenses > 1 else ""
+        enregistree_suffix = "s" if total_depenses > 1 else ""
+        
+        # Mode concis
+        if self.concise_mode:
+            if today_count > 0:
+                today_total = self.depenses.filter(date=timezone.now().date()).aggregate(
+                    total=Sum('montant')
+                )['total'] or 0
+                return f"{emoji} **{greeting_time.capitalize()} !** 👋\n\n📊 **Total :** {total_depenses} dépenses | Aujourd'hui : {today_total:,.0f} FCFA\n\n💡 Posez vos questions sur vos dépenses !"
+            return f"{emoji} **{greeting_time.capitalize()} !** 👋\n\n📊 **Total :** {total_depenses} dépenses enregistrées\n\n💡 Posez vos questions sur vos dépenses !"
+        
+        # Mode détaillé (ancien code)
+        response = f"""{emoji} **{greeting_time.capitalize()} !** Bienvenue dans MonBudget 👋
+
+Je suis votre assistant financier intelligent. Je peux vous aider à analyser vos dépenses et répondre à toutes vos questions budgétaires.
+
+📊 **Votre situation actuelle :**
+• **{total_depenses}** dépense{depense_suffix} enregistrée{enregistree_suffix}
+"""
+        
+        if today_count > 0:
+            today_total = self.depenses.filter(date=timezone.now().date()).aggregate(
+                total=Sum('montant')
+            )['total'] or 0
+            today_suffix = "s" if today_count > 1 else ""
+            response += f"• **{today_count}** dépense{today_suffix} aujourd'hui ({today_total:,.0f} FCFA)\n"
+        else:
+            response += "• Aucune dépense aujourd'hui\n"
+        
+        response += """
+💡 **Que souhaitez-vous savoir ?**
+• "Combien ai-je dépensé cette semaine ?"
+• "Quelle est ma plus grande catégorie ?"
+• "Montre-moi mes dépenses récentes"
+• "aide" pour voir toutes les possibilités
+
+Je suis là pour vous aider ! 🚀"""
+        
+        return response
+    
+    def _handle_thanks(self):
+        """Gère les remerciements"""
+        if self.concise_mode:
+            responses = ["👍 De rien !", "😊 Avec plaisir !", "🎉 Pas de problème !"]
+            return random.choice(responses)
+        
+        responses = [
+            """👍 **De rien !** C'est un plaisir de vous aider.
+
+N'hésitez pas si vous avez d'autres questions sur vos dépenses ! 💼""",
+            
+            """😊 **Avec plaisir !** 
+
+Je reste disponible pour toute autre question sur votre budget. N'hésitez pas ! 📊""",
+            
+            """🎉 **Toujours heureux de vous aider !**
+
+Si vous avez besoin d'autres informations sur vos dépenses, je suis là ! 💰"""
+        ]
+        
+        return random.choice(responses)
+    
+    def _handle_goodbye(self):
+        """Gère les au revoir"""
+        if self.concise_mode:
+            responses = ["👋 Au revoir !", "👋 À bientôt !", "👋 À plus !"]
+            return random.choice(responses)
+        
+        responses = [
+            """👋 **Au revoir !** 
+
+Bon courage dans la gestion de votre budget ! À bientôt ! 💼""",
+            
+            """👋 **À bientôt !** 
+
+N'oubliez pas de suivre vos dépenses régulièrement. Bonne journée ! 📊""",
+            
+            """👋 **À plus tard !** 
+
+Prenez soin de vos finances. Revenez quand vous voulez ! 💰"""
+        ]
+        
+        return random.choice(responses)
+    
+    def _handle_how_are_you(self):
+        """Gère les questions sur l'état de l'assistant"""
+        # Mode concis
+        if self.concise_mode:
+            return "😊 **Je vais bien, merci !** Comment puis-je vous aider avec vos dépenses ?"
+        
+        # Mode détaillé (ancien code)
+        recent_week = self.depenses.filter(
+            date__gte=timezone.now().date() - timedelta(days=7)
+        ).count()
+        
+        response = """😊 **Je vais très bien, merci !**
+
+Je suis prêt à analyser vos données financières et répondre à toutes vos questions.
+
+📊 **Statistiques rapides :**
+"""
+        
+        if recent_week > 0:
+            week_total = self.depenses.filter(
+                date__gte=timezone.now().date() - timedelta(days=7)
+            ).aggregate(total=Sum('montant'))['total'] or 0
+            week_suffix = "s" if recent_week > 1 else ""
+            response += f"• **{recent_week}** dépense{week_suffix} cette semaine ({week_total:,.0f} FCFA)\n"
+        else:
+            response += "• Aucune dépense cette semaine\n"
+        
+        response += """
+💡 **Comment puis-je vous aider ?**
+• Analysez vos dépenses par période
+• Comparez vos catégories
+• Obtenez des statistiques détaillées
+• Recherchez des dépenses spécifiques
+
+Dites-moi ce que vous souhaitez savoir ! 🚀"""
+        
+        return response
     
     def _get_invalid_question_response(self, question):
         """Réponse pour les questions non liées aux données financières"""

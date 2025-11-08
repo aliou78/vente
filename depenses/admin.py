@@ -16,3 +16,6 @@ class DepenseAdmin(admin.ModelAdmin):
     date_hierarchy = 'date'
     ordering = ['-date']
 
+
+
+

@@ -15,3 +15,6 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'monbudget.settings')
 
 application = get_asgi_application()
 
+
+
+

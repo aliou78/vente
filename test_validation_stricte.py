@@ -233,3 +233,6 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n❌ Erreur lors des tests : {str(e)}")
         sys.exit(1)
+
+
+

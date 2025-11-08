@@ -101,3 +101,6 @@ class ChatbotLogger:
         self.logger.info(f"Supprimé {deleted_count} anciens logs pour {self.user.username}")
         return deleted_count
 
+
+
+

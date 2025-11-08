@@ -27,5 +27,8 @@ TECHNOLOGIES = [
 # Informations de l'application
 APP_NAME = "MonBudget"
 APP_DESCRIPTION = "Suivi intelligent de vos dépenses"
-COPYRIGHT_YEAR = "2024"
+COPYRIGHT_YEAR = "2025"
+
+
+
 

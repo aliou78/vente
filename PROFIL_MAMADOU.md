@@ -63,7 +63,7 @@ Le footer de l'application affiche maintenant :
 │  [Django] [Python] [Bootstrap] [JavaScript] [SQLite]   │
 │  [Analytics] [Performance]                             │
 │                                                         │
-│  © 2024 MonBudget - Développé avec ❤️ par Mamadou     │
+│  © 2025 MonBudget - Développé avec ❤️ par Mamadou     │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -108,4 +108,7 @@ Le footer peut être facilement mis à jour quand vous :
 - **Trouvez un emploi** : Mettre à jour le profil
 - **Ajoutez des compétences** : Enrichir les technologies
 - **Changez de domaine** : Adapter la spécialisation
+
+
+
 

@@ -255,3 +255,6 @@ Le système détecte automatiquement :
 ---
 
 **L'Assistant IA Professionnel de MonBudget transforme vos données financières en insights intelligents et actionables ! 🚀**
+
+
+

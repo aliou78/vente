@@ -89,3 +89,6 @@ Conseils (en français, max 150 mots) :
             print(f"Erreur OpenAI: {e}")
             return "💡 Analyse des données en cours..."
 
+
+
+

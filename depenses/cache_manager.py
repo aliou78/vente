@@ -61,3 +61,6 @@ class ChatbotCacheManager:
         cache_key = f"{self.cache_prefix}category_analysis"
         cache.set(cache_key, analysis, 300)  # 5 minutes
 
+
+
+

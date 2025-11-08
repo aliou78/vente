@@ -185,3 +185,6 @@ L'Assistant IA Professionnel pour MonBudget a été développé avec une **valid
 **🎉 Assistant IA Professionnel avec Validation Stricte - Développement Terminé avec Succès ! 🚀**
 
 L'assistant répond maintenant **uniquement** aux questions liées à la base de données financières et rejette toutes les autres questions avec des messages d'erreur explicites, exactement comme demandé.
+
+
+

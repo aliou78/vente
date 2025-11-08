@@ -1,7 +1,7 @@
 /* MonBudget - Styles personnalisés */
 
 :root {
-    --primary-color: #0d6efd;
+    --primary-color: #219bec;
     --secondary-color: #6c757d;
     --success-color: #198754;
     --danger-color: #dc3545;
@@ -159,7 +159,7 @@ body {
 }
 
 .card.bg-primary {
-    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%) !important;
+    background: linear-gradient(135deg, #08d8fd 0%, #0eb5e7 100%) !important;
 }
 
 .card.bg-info {

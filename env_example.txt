@@ -11,3 +11,6 @@ SECRET_KEY=your_secret_key_here
 # Base de données (optionnel - par défaut SQLite)
 DATABASE_URL=sqlite:///db.sqlite3
 
+
+
+

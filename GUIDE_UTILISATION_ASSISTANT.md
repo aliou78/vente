@@ -256,3 +256,6 @@ fetch('/api/chatbot/', {
 ---
 
 **Utilisez l'Assistant IA MonBudget pour analyser intelligemment vos données financières ! 🚀**
+
+
+

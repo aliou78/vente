@@ -60,7 +60,7 @@ La section développeur du footer n'était pas visible à cause de :
 │     digitales et le développement d'applications web   │
 │     intelligentes.                                      │
 │                                                         │
-│  📅 Projet 2024 • 💻 Full-Stack Developer              │
+│  📅 Projet 2025 • 💻 Full-Stack Developer              │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -69,7 +69,7 @@ La section développeur du footer n'était pas visible à cause de :
 - ✅ **Titre** : Étudiant en Informatique
 - ✅ **Spécialisation** : Analyse des Performances Digitales
 - ✅ **Description** : Passion pour l'analyse des performances
-- ✅ **Statistiques** : Projet 2024 • Full-Stack Developer
+- ✅ **Statistiques** : Projet 2025 • Full-Stack Developer
 
 ## 🎨 **Améliorations Visuelles**
 
@@ -120,3 +120,6 @@ La section développeur du footer n'était pas visible à cause de :
 **🔧 Section Développeur Maintenant Parfaitement Visible ! 🎉**
 
 Toutes les informations du développeur sont maintenant clairement visibles avec un contraste approprié et une hiérarchie visuelle bien définie.
+
+
+

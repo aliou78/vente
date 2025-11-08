@@ -324,3 +324,6 @@ python manage.py shell
 
 **L'Assistant IA MonBudget est maintenant un système complet et professionnel, prêt à offrir une expérience utilisateur exceptionnelle ! 🎯**
 
+
+
+

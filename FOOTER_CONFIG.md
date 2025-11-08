@@ -94,3 +94,6 @@ Le footer s'adapte automatiquement :
 
 Pour des modifications plus poussées, éditez directement le fichier `templates/partials/footer.html` et les styles CSS dans `base.html`.
 
+
+
+
